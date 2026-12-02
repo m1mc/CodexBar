@@ -515,7 +515,7 @@ struct MenuCardAntigravityTests {
     }
 
     @Test
-    func `antigravity quota summary hides an untouched model family`() throws {
+    func `antigravity quota summary keeps an untouched model family by default`() throws {
         let now = Date(timeIntervalSince1970: 1_735_000_000)
         let model = try Self.quotaSummaryModel(
             windows: [
@@ -526,9 +526,12 @@ struct MenuCardAntigravityTests {
             ],
             now: now)
 
+        // This fork keeps untouched families visible unless AntigravityHideIdleFamilies is set.
         #expect(model.metrics.map(\.id) == [
             "antigravity-quota-summary-gemini-5h",
             "antigravity-quota-summary-gemini-weekly",
+            "antigravity-quota-summary-3p-5h",
+            "antigravity-quota-summary-3p-weekly",
         ])
     }
 
@@ -600,7 +603,7 @@ struct MenuCardAntigravityTests {
     }
 
     @Test
-    func `antigravity hides a renamed third party pair when it is untouched`() throws {
+    func `antigravity keeps a renamed untouched third party pair by default`() throws {
         let now = Date(timeIntervalSince1970: 1_735_000_000)
         let model = try Self.quotaSummaryModel(
             windows: [
@@ -615,9 +618,12 @@ struct MenuCardAntigravityTests {
             ],
             now: now)
 
+        // This fork keeps untouched families visible unless AntigravityHideIdleFamilies is set.
         #expect(model.metrics.map(\.id) == [
             "antigravity-quota-summary-gemini-5h",
             "antigravity-quota-summary-gemini-weekly",
+            "antigravity-quota-summary-3p-5h",
+            "antigravity-quota-summary-3p-weekly",
         ])
     }
 
@@ -644,7 +650,7 @@ struct MenuCardAntigravityTests {
     }
 
     @Test
-    func `antigravity hides an unfamiliar family pair when it is untouched`() throws {
+    func `antigravity keeps an untouched unfamiliar family pair by default`() throws {
         let now = Date(timeIntervalSince1970: 1_735_000_000)
         let model = try Self.quotaSummaryModel(
             windows: [
@@ -655,9 +661,12 @@ struct MenuCardAntigravityTests {
             ],
             now: now)
 
+        // This fork keeps untouched families visible unless AntigravityHideIdleFamilies is set.
         #expect(model.metrics.map(\.id) == [
             "antigravity-quota-summary-gemini-5h",
             "antigravity-quota-summary-gemini-weekly",
+            "antigravity-quota-summary-grok-5h",
+            "antigravity-quota-summary-grok-weekly",
         ])
     }
 

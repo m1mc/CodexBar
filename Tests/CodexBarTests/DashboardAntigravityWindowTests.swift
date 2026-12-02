@@ -38,7 +38,7 @@ struct DashboardAntigravityWindowTests {
     }
 
     @Test
-    func `dashboard marks an Antigravity family that reports no usage as idle`() throws {
+    func `dashboard marks no untouched Antigravity family idle by default`() throws {
         let windows = try self.antigravityWindows(geminiSessionPercent: 3.9, geminiWeeklyPercent: 8.1)
 
         // Every lane still ships, so a script client loses nothing.
@@ -48,7 +48,8 @@ struct DashboardAntigravityWindowTests {
             "Claude/GPT 5-hour",
             "Claude/GPT weekly",
         ])
-        #expect(windows.map { $0["idle"] as? Bool } == [nil, nil, true, true])
+        // This fork keeps untouched families visible unless AntigravityHideIdleFamilies is set.
+        #expect(windows.allSatisfy { $0["idle"] == nil })
     }
 
     @Test
