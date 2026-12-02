@@ -588,6 +588,7 @@ final class UsageStore {
                let cached = self.codexAccountSnapshots.first(where: { $0.id == activeID }),
                let snapshot = cached.snapshot
             {
+                // Provider-specific by design: cached account snapshots exist only for Codex visible accounts.
                 self.snapshots[.codex] = snapshot
                 self.lastKnownResetSnapshots[.codex] = snapshot
                 self.credits = cached.credits
@@ -1184,11 +1185,15 @@ extension UsageStore {
         fallbackCookieHeader: String) async -> ClaudeDebugLogConfiguration
     {
         await MainActor.run {
-            let sourceMode = self.sourceMode(for: .claude)
-            let snapshot = ProviderRegistry.makeSettingsSnapshot(settings: self.settings, tokenOverride: nil)
+            let provider: UsageProvider = .claude
+            let sourceMode = self.sourceMode(for: provider)
+            let snapshot = ProviderRegistry.makeSettingsSnapshot(
+                provider: provider,
+                settings: self.settings,
+                tokenOverride: nil)
             let environment = ProviderRegistry.makeEnvironment(
                 base: self.environmentBase,
-                provider: .claude,
+                provider: provider,
                 settings: self.settings,
                 tokenOverride: nil)
             let claudeSettings = snapshot.claude ?? ProviderSettingsSnapshot.ClaudeProviderSettings(

@@ -117,6 +117,8 @@ enum BurnProviderChoice: String, AppEnum {
     case opendesign
     case siliconflow
     case tripo
+    case googledeveloper
+    case trustedrouter
 
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Provider")
 
@@ -236,6 +238,8 @@ enum BurnProviderChoice: String, AppEnum {
         .opendesign: DisplayRepresentation(title: "OpenDesign"),
         .siliconflow: DisplayRepresentation(title: "SiliconFlow"),
         .tripo: DisplayRepresentation(title: "Tripo"),
+        .googledeveloper: DisplayRepresentation(title: "Google Developer Program"),
+        .trustedrouter: DisplayRepresentation(title: "TrustedRouter"),
     ]
 
     var provider: UsageProvider {
@@ -402,6 +406,7 @@ struct BurnDownState {
 
     var secondaryGloballyCapsPrimary: Bool {
         guard let provider = self.entry.provider.firstPartyProvider else { return false }
+        // Provider-specific by design: the weekly-exhaustion cap opt-ins exist only for Claude and Codex.
         if provider == .claude, !UserDefaults.standard.bool(forKey: "ClaudeCapSessionOnWeeklyExhaustion") {
             return false
         }
