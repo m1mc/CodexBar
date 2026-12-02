@@ -55,10 +55,51 @@ jobs:
 
       - name: Fast-forward / merge upstream changes
         if: steps.check_upstream.outputs.has_updates == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           echo "Merging upstream/main into current branch..."
-          git merge upstream/main -m "chore(upstream): sync official changes from steipete/CodexBar" || {
-            echo "Merge conflict detected during upstream sync. Please review manually."
-            exit 1
-          }
-          git push origin HEAD
+          if git merge upstream/main -m "chore(upstream): sync official changes from steipete/CodexBar"; then
+            if git push origin HEAD; then
+              exit 0
+            fi
+            # GITHUB_TOKEN cannot push commits that change .github/workflows (no `workflows` permission).
+            REASON="the merge is clean, but pushing it failed (an upstream change under .github/workflows needs a token with the workflows scope)"
+            CONFLICTS=""
+          else
+            CONFLICTS=$(git diff --name-only --diff-filter=U)
+            git merge --abort
+            REASON="merging upstream/main conflicts with this fork"
+          fi
+
+          {
+            echo "## Upstream sync needs a manual merge"
+            echo
+            echo "Reason: ${REASON}."
+            if [ -n "$CONFLICTS" ]; then
+              echo
+              echo "Conflicting files:"
+              echo
+              echo "$CONFLICTS" | sed 's/^/- `/; s/$/`/'
+            fi
+            echo
+            echo "Resolve locally: \`git fetch upstream && git merge upstream/main\`, then push."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          # Keep one open pull request from steipete:main as the reminder; it needs no push from this job.
+          PR_URL=$(gh api "repos/${GITHUB_REPOSITORY}/pulls?state=open&base=main&head=steipete:main" --jq '.[0].html_url // empty' || true)
+          if [ -z "$PR_URL" ]; then
+            PR_URL=$(gh api "repos/${GITHUB_REPOSITORY}/pulls" \
+              -f title="chore(upstream): sync official changes from steipete/CodexBar" \
+              -f head="steipete:main" -f base="main" \
+              -f body="Opened by the upstream sync workflow: ${REASON}. Merge upstream/main locally, resolve the conflicts and push; this pull request then closes as merged." \
+              --jq '.html_url' || true)
+          fi
+          if [ -n "$PR_URL" ]; then
+            echo "Sync pull request: ${PR_URL}" >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Upstream sync needs a manual merge: ${PR_URL}"
+            exit 0
+          fi
+          echo "Could not open a sync pull request (enable \"Allow GitHub Actions to create and approve pull requests\" in the repository's Actions settings)." >> "$GITHUB_STEP_SUMMARY"
+          echo "::error::Upstream sync needs a manual merge: ${REASON}."
+          exit 1
