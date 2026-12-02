@@ -42,4 +42,4 @@ Grok 真实账号验证通过显式开启的只读探针完成：确认服务端
 
 - [Claude 官方重置卡说明](https://support.claude.com/en/articles/17007452-what-is-a-limit-reset)
 - [CodexBar 重置卡库存实现](https://github.com/steipete/CodexBar/blob/9093308f0b79645f6794c2f28f020d87fe06386b/Sources/CodexBarCore/Providers/Claude/ClaudeRateLimitResetCredits.swift)
-- 完整第三方许可与其他参考项目见 [第三方声明](../../THIRD_PARTY_NOTICES.md)。
+- 完整第三方许可与其他参考项目见 [第三方声明](https://github.com/m1mc/CodexBar/blob/main/THIRD_PARTY_NOTICES.md)。
