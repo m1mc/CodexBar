@@ -156,7 +156,7 @@ struct ProviderArchitectureGatekeeperTests {
             Self.hash(descriptor.branding.burnDownWidgetColor, into: &burnDownFingerprint)
         }
 
-        // Ollama's removal and TrustedRouter's addition change the palette entries without changing the remaining provider colors.
+        // Removing Ollama and adding TrustedRouter leave the other provider colors unchanged.
         #expect(widgetFingerprint == 2_229_690_329_599_429_833)
         #expect(burnDownFingerprint == 4_296_853_270_564_928_695)
     }

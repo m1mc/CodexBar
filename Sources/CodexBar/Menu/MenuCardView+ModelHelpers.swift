@@ -11,7 +11,7 @@ extension UsageMenuCardView.Model {
     {
         // By default, do not override session quota when Claude's weekly quota is exhausted.
         // Users can opt-in to capping session quota via UserDefaults: "ClaudeCapSessionOnWeeklyExhaustion".
-        // Provider-specific by design: the ClaudeCapSessionOnWeeklyExhaustion opt-in only applies to Claude's weekly quota.
+        // Provider-specific by design: this opt-in applies only to Claude's weekly quota.
         if input.provider == .claude, !UserDefaults.standard.bool(forKey: "ClaudeCapSessionOnWeeklyExhaustion") {
             return nil
         }

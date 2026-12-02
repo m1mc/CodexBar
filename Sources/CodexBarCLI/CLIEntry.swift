@@ -17,6 +17,7 @@ import FoundationNetworking
 
 @main
 enum CodexBarCLI {
+    // swiftlint:disable:next cyclomatic_complexity
     static func main() async {
         if CodexBarCoreResourceSmoke.isRequested() {
             #if canImport(Darwin)
@@ -478,11 +479,11 @@ enum CodexBarCLI {
     private static let knownCommands: Set<String> = [
         "codex-accounts", "cards", "usage", "guard", "cost",
         "sessions", "serve", "dashboard", "config", "hooks",
-        "cache", "cookie", "diagnose", "plugins", "update"
+        "cache", "cookie", "diagnose", "plugins", "update",
     ]
 
     private static let providerOptionCommands: Set<String> = [
-        "usage", "cards", "cost", "guard"
+        "usage", "cards", "cost", "guard",
     ]
 
     private static let valueTakingOptions: Set<String> = [
@@ -501,7 +502,7 @@ enum CodexBarCLI {
         if first.hasPrefix("-") {
             return self.normalizeProviderInCommand(["usage"] + argv)
         }
-        if !self.knownCommands.contains(first) && self.isProviderName(first) {
+        if !self.knownCommands.contains(first), self.isProviderName(first) {
             return self.normalizeProviderInCommand(["usage", "--provider", first] + argv.dropFirst())
         }
         return self.normalizeProviderInCommand(argv)

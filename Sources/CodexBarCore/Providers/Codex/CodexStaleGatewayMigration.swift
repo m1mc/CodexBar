@@ -25,7 +25,8 @@ public enum CodexStaleGatewayMigrationOutcome: Equatable, Sendable {
     case staleGatewayCleaned(previousURL: String)
     /// CodexBar gateway configuration exists and was probed alive; preserved.
     case activeGatewayPreserved(url: String)
-    /// Preserved because URL is unrelated custom service, no CodexBar attribution, multiline strings, unclosed quote, or probe status was indeterminate.
+    /// Preserved because URL is unrelated custom service, no CodexBar attribution, multiline strings, unclosed quote,
+    /// or probe status was indeterminate.
     case preserved(reason: String)
     /// File was modified concurrently during check; aborted to prevent data loss.
     case concurrentModificationDetected
@@ -55,20 +56,22 @@ public enum CodexStaleGatewayMigration {
 
     public static let exactLegacyProviders: Set<String> = [
         "codexbar.openai-oauth",
-        "codexbar.openai-oauth.reserve"
+        "codexbar.openai-oauth.reserve",
     ]
 
     public static let exactLegacyTableHeaders: Set<String> = [
         "[model_providers.\"codexbar.openai-oauth\"]",
         "[model_providers.\"codexbar.openai-oauth.reserve\"]",
         "[model_providers.'codexbar.openai-oauth']",
-        "[model_providers.'codexbar.openai-oauth.reserve']"
+        "[model_providers.'codexbar.openai-oauth.reserve']",
     ]
 
     /// Resolves the default config.toml URL, honoring CODEX_HOME environment variable when present.
     public static func defaultConfigFileURL() -> URL {
-        if let codexHome = ProcessInfo.processInfo.environment["CODEX_HOME"]?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !codexHome.isEmpty {
+        if let codexHome = ProcessInfo.processInfo.environment["CODEX_HOME"]?
+            .trimmingCharacters(in: .whitespacesAndNewlines),
+            !codexHome.isEmpty
+        {
             let expanded = (codexHome as NSString).expandingTildeInPath
             return URL(fileURLWithPath: expanded).appendingPathComponent("config.toml")
         }
@@ -80,7 +83,7 @@ public enum CodexStaleGatewayMigration {
     /// Returns the uncommented text and a flag indicating whether an unclosed quote was encountered.
     public static func stripComment(from line: String) -> (uncommented: String, isUnclosedQuote: Bool) {
         var inQuote = false
-        var quoteChar: Character? = nil
+        var quoteChar: Character?
         var isEscaped = false
         var result = ""
 
@@ -108,7 +111,7 @@ public enum CodexStaleGatewayMigration {
                 result.append(ch)
                 continue
             }
-            if ch == "#" && !inQuote {
+            if ch == "#", !inQuote {
                 break
             }
             result.append(ch)
@@ -117,7 +120,10 @@ public enum CodexStaleGatewayMigration {
     }
 
     /// Probes the endpoint using Foundation URLSession asynchronously.
-    public static func probeEndpoint(url: URL, timeoutSeconds: TimeInterval = 0.5) async -> CodexStaleGatewayProbeStatus {
+    public static func probeEndpoint(
+        url: URL,
+        timeoutSeconds: TimeInterval = 0.5) async -> CodexStaleGatewayProbeStatus
+    {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.timeoutInterval = timeoutSeconds
@@ -134,12 +140,13 @@ public enum CodexStaleGatewayMigration {
             return .unknown
         } catch {
             let nsError = error as NSError
-            if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCannotConnectToHost {
+            if nsError.domain == NSURLErrorDomain, nsError.code == NSURLErrorCannotConnectToHost {
                 return .dead
             }
             #if canImport(Darwin) || canImport(Glibc) || canImport(Musl)
             if let underlying = nsError.userInfo[NSUnderlyingErrorKey] as? NSError,
-               underlying.domain == NSPOSIXErrorDomain && underlying.code == Int(ECONNREFUSED) {
+               underlying.domain == NSPOSIXErrorDomain, underlying.code == Int(ECONNREFUSED)
+            {
                 return .dead
             }
             #endif
@@ -148,17 +155,19 @@ public enum CodexStaleGatewayMigration {
     }
 
     /// Pure transformation of TOML content without disk I/O.
-    public static func sanitizeConfigText(
+    public static func sanitizeConfigText( // swiftlint:disable:this cyclomatic_complexity
         _ text: String,
-        probe: ((URL) async -> CodexStaleGatewayProbeStatus)? = nil
-    ) async -> (sanitized: String, outcome: CodexStaleGatewayMigrationOutcome) {
+        probe: ((URL) async -> CodexStaleGatewayProbeStatus)? = nil) async -> (
+        sanitized: String,
+        outcome: CodexStaleGatewayMigrationOutcome)
+    {
         // Fail-closed: refuse complex multiline string literals anywhere in the candidate file
         if text.contains("\"\"\"") || text.contains("'''") {
             return (text, .preserved(reason: "multiline_strings_detected"))
         }
 
         let lines = text.components(separatedBy: "\n")
-        var firstTableLineIndex: Int? = nil
+        var firstTableLineIndex: Int?
         var hasExactLegacyTable = false
 
         for (idx, line) in lines.enumerated() {
@@ -167,20 +176,20 @@ public enum CodexStaleGatewayMigration {
                 return (text, .preserved(reason: "unclosed_quote_detected"))
             }
 
-            if uncommented.hasPrefix("[") && uncommented.hasSuffix("]") {
+            if uncommented.hasPrefix("["), uncommented.hasSuffix("]") {
                 if firstTableLineIndex == nil {
                     firstTableLineIndex = idx
                 }
-                if exactLegacyTableHeaders.contains(uncommented) {
+                if self.exactLegacyTableHeaders.contains(uncommented) {
                     hasExactLegacyTable = true
                 }
             }
         }
 
         let rootEndIndex = firstTableLineIndex ?? lines.count
-        var targetURLIndex: Int? = nil
-        var targetURLValue: String? = nil
-        var targetModelProviderIndex: Int? = nil
+        var targetURLIndex: Int?
+        var targetURLValue: String?
+        var targetModelProviderIndex: Int?
         var hasExactLegacyProviderInRoot = false
 
         for idx in 0..<rootEndIndex {
@@ -208,7 +217,7 @@ public enum CodexStaleGatewayMigration {
             } else if key == "model_provider" {
                 if (val.hasPrefix("\"") && val.hasSuffix("\"")) || (val.hasPrefix("'") && val.hasSuffix("'")) {
                     let provider = String(val.dropFirst().dropLast())
-                    if exactLegacyProviders.contains(provider) {
+                    if self.exactLegacyProviders.contains(provider) {
                         targetModelProviderIndex = idx
                         hasExactLegacyProviderInRoot = true
                     }
@@ -221,7 +230,7 @@ public enum CodexStaleGatewayMigration {
         }
 
         let normalizedURL = baseURL.lowercased()
-        guard knownGatewayURLs.contains(normalizedURL) else {
+        guard self.knownGatewayURLs.contains(normalizedURL) else {
             return (text, .preserved(reason: "unrelated_custom_url"))
         }
 
@@ -234,11 +243,10 @@ public enum CodexStaleGatewayMigration {
             return (text, .preserved(reason: "invalid_url"))
         }
 
-        let status: CodexStaleGatewayProbeStatus
-        if let probe {
-            status = await probe(probeURL)
+        let status: CodexStaleGatewayProbeStatus = if let probe {
+            await probe(probeURL)
         } else {
-            status = await self.probeEndpoint(url: probeURL)
+            await self.probeEndpoint(url: probeURL)
         }
 
         switch status {
@@ -265,8 +273,8 @@ public enum CodexStaleGatewayMigration {
     @discardableResult
     public static func migrate(
         configURL: URL = CodexStaleGatewayMigration.defaultConfigFileURL(),
-        probe: ((URL) async -> CodexStaleGatewayProbeStatus)? = nil
-    ) async -> CodexStaleGatewayMigrationResult {
+        probe: ((URL) async -> CodexStaleGatewayProbeStatus)? = nil) async -> CodexStaleGatewayMigrationResult
+    {
         let realURL = configURL.resolvingSymlinksInPath()
         let path = realURL.path
 
@@ -275,7 +283,8 @@ public enum CodexStaleGatewayMigration {
         }
 
         guard let originalData = try? Data(contentsOf: realURL),
-              let originalText = String(data: originalData, encoding: .utf8) else {
+              let originalText = String(data: originalData, encoding: .utf8)
+        else {
             return CodexStaleGatewayMigrationResult(outcome: .error("Cannot read config file"), configPath: path)
         }
 
@@ -287,12 +296,15 @@ public enum CodexStaleGatewayMigration {
 
         // Re-read disk bytes immediately prior to write to ensure no concurrent modification occurred
         guard let currentData = try? Data(contentsOf: realURL),
-              currentData == originalData else {
+              currentData == originalData
+        else {
             return CodexStaleGatewayMigrationResult(outcome: .concurrentModificationDetected, configPath: path)
         }
 
         guard let sanitizedData = sanitizedText.data(using: .utf8) else {
-            return CodexStaleGatewayMigrationResult(outcome: .error("Failed to encode sanitized text"), configPath: path)
+            return CodexStaleGatewayMigrationResult(
+                outcome: .error("Failed to encode sanitized text"),
+                configPath: path)
         }
 
         let dir = realURL.deletingLastPathComponent()
@@ -301,7 +313,8 @@ public enum CodexStaleGatewayMigration {
         // Safely preserve any existing rollback backup sentinel without overwriting it
         if FileManager.default.fileExists(atPath: backupURL.path) {
             let uniqueSuffix = UUID().uuidString.prefix(8)
-            backupURL = dir.appendingPathComponent("." + realURL.lastPathComponent + ".codexbar-migration-\(uniqueSuffix).bak")
+            backupURL = dir
+                .appendingPathComponent("." + realURL.lastPathComponent + ".codexbar-migration-\(uniqueSuffix).bak")
         }
 
         let tempURL = dir.appendingPathComponent("." + realURL.lastPathComponent + ".tmp-\(UUID().uuidString)")
@@ -313,26 +326,22 @@ public enum CodexStaleGatewayMigration {
         let backupCreated = FileManager.default.createFile(
             atPath: backupURL.path,
             contents: originalData,
-            attributes: [.posixPermissions: 0o600]
-        )
+            attributes: [.posixPermissions: 0o600])
         guard backupCreated else {
             return CodexStaleGatewayMigrationResult(
                 outcome: .error("Failed to securely create backup file with 0600 permissions at \(backupURL.path)"),
-                configPath: path
-            )
+                configPath: path)
         }
 
         // Create temp file atomically with target permissions at creation time
         let tempCreated = FileManager.default.createFile(
             atPath: tempURL.path,
             contents: sanitizedData,
-            attributes: [.posixPermissions: perms]
-        )
+            attributes: [.posixPermissions: perms])
         guard tempCreated else {
             return CodexStaleGatewayMigrationResult(
                 outcome: .error("Failed to securely create temporary file at \(tempURL.path)"),
-                configPath: path
-            )
+                configPath: path)
         }
 
         do {
@@ -341,8 +350,7 @@ public enum CodexStaleGatewayMigration {
             try? FileManager.default.removeItem(at: tempURL)
             return CodexStaleGatewayMigrationResult(
                 outcome: .error("Failed to replace config: \(error.localizedDescription)"),
-                configPath: path
-            )
+                configPath: path)
         }
 
         return CodexStaleGatewayMigrationResult(outcome: outcome, configPath: path)

@@ -1,3 +1,4 @@
+// swiftlint:disable file_length
 import AppKit
 import CodexBarCore
 import Observation
@@ -1077,10 +1078,16 @@ extension StatusItemController {
                         self.invalidateMenus(refreshOpenMenus: false)
                         return
                     }
-                    self.scheduleOpenRootMenuDataRebuildIfStillVisible(menu, provider: display.provider) { [weak self] in
-                        guard let self else { return false }
-                        return self.settings.effectiveSelectedTokenAccount(for: display.provider)?.id == selectedAccount.id
-                    }
+                    self
+                        .scheduleOpenRootMenuDataRebuildIfStillVisible(
+                            menu,
+                            provider: display.provider)
+                        { [weak self] in
+                            guard let self else { return false }
+                            return self.settings.effectiveSelectedTokenAccount(for: display.provider)?
+                                .id == selectedAccount
+                                .id
+                        }
                 }
             })
         let item = NSMenuItem()

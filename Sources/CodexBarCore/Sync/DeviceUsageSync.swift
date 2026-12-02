@@ -26,7 +26,9 @@ public struct DeviceUsageSnapshot: Codable, Equatable, Identifiable, Sendable {
     public let timeZoneIdentifier: String
     public let dailyEntries: [DeviceUsageDailyStat]
 
-    public var id: String { self.deviceID }
+    public var id: String {
+        self.deviceID
+    }
 
     public var totalTokens: Int {
         self.dailyEntries.reduce(0) { value, entry in
@@ -44,8 +46,8 @@ public struct DeviceUsageSnapshot: Codable, Equatable, Identifiable, Sendable {
         deviceName: String,
         generatedAt: Date = Date(),
         timeZoneIdentifier: String = TimeZone.current.identifier,
-        dailyEntries: [DeviceUsageDailyStat]
-    ) {
+        dailyEntries: [DeviceUsageDailyStat])
+    {
         self.schemaVersion = 1
         self.deviceID = deviceID
         self.deviceName = deviceName
@@ -62,7 +64,7 @@ public struct DeviceUsageSnapshot: Codable, Equatable, Identifiable, Sendable {
               self.generatedAt.timeIntervalSince1970.isFinite,
               self.generatedAt <= now.addingTimeInterval(300),
               TimeZone(identifier: self.timeZoneIdentifier) != nil,
-              self.dailyEntries.count <= 20_000
+              self.dailyEntries.count <= 20000
         else {
             throw DeviceUsageSyncError.invalidSnapshot
         }
@@ -100,7 +102,9 @@ public enum DeviceUsageSyncMode: String, Codable, CaseIterable, Identifiable, Se
     case client
     case host
 
-    public var id: String { self.rawValue }
+    public var id: String {
+        self.rawValue
+    }
 
     public var title: String {
         switch self {
@@ -185,7 +189,9 @@ public struct DeviceUsageSnapshotDirectory: Sendable {
         let files = try FileManager.default.contentsOfDirectory(
             at: self.url,
             includingPropertiesForKeys: [.isRegularFileKey, .fileSizeKey])
-            .filter { $0.pathExtension == "json" && UUID(uuidString: $0.deletingPathExtension().lastPathComponent) != nil }
+            .filter {
+                $0.pathExtension == "json" && UUID(uuidString: $0.deletingPathExtension().lastPathComponent) != nil
+            }
         guard files.count <= Self.maximumDevices else { throw DeviceUsageSyncError.tooManyDevices }
         var records: [DeviceUsageSnapshot] = []
         for file in files {

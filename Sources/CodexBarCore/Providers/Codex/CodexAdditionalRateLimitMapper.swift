@@ -59,24 +59,25 @@ package enum CodexAdditionalRateLimitMapper {
                 seconds: snapshot.limitWindowSeconds,
                 fallbackRole: role)
 
-            let id: String
-            if duration.slugSuffix == "5h" {
-                id = baseID
+            let id: String = if duration.slugSuffix == "5h" {
+                baseID
             } else if duration.slugSuffix == "weekly" {
-                id = "\(baseID)-weekly"
+                "\(baseID)-weekly"
             } else if snapshot.limitWindowSeconds <= 0 {
-                id = "\(baseID)-\(role)"
+                "\(baseID)-\(role)"
             } else {
-                id = "\(baseID)-\(duration.slugSuffix)"
+                "\(baseID)-\(duration.slugSuffix)"
             }
 
             guard usedIDs.insert(id).inserted else { return nil }
 
-            let title: String
-            if !hasBoth && (duration.slugSuffix == "5h" || (snapshot.limitWindowSeconds <= 0 && role == "primary")) {
-                title = baseTitle
+            let title: String = if !hasBoth,
+                                   duration
+                                       .slugSuffix == "5h" || (snapshot.limitWindowSeconds <= 0 && role == "primary")
+            {
+                baseTitle
             } else {
-                title = "\(baseTitle) \(duration.titleSuffix)"
+                "\(baseTitle) \(duration.titleSuffix)"
             }
 
             return self.namedWindow(
@@ -157,7 +158,7 @@ package enum CodexAdditionalRateLimitMapper {
 
         static func resolve(seconds: Int, fallbackRole: String) -> WindowDurationInfo {
             if seconds > 0 {
-                if seconds == 604800 || (seconds % 86400 == 0 && seconds / 86400 == 7) {
+                if seconds == 604_800 || (seconds % 86400 == 0 && seconds / 86400 == 7) {
                     return WindowDurationInfo(slugSuffix: "weekly", titleSuffix: "Weekly")
                 }
                 if seconds % 86400 == 0 {

@@ -4,7 +4,6 @@ import Testing
 
 @Suite("CodexStaleGatewayMigrationTests")
 struct CodexStaleGatewayMigrationTests {
-
     @Test
     func `clean config without gateway returns clean`() async {
         let toml = """
@@ -176,17 +175,22 @@ struct CodexStaleGatewayMigrationTests {
         name = "OpenAI"
         """
 
-        let (sanitizedFirst, outcomeFirst) = await CodexStaleGatewayMigration.sanitizeConfigText(toml, probe: { _ in .dead })
+        let (sanitizedFirst, outcomeFirst) = await CodexStaleGatewayMigration.sanitizeConfigText(
+            toml,
+            probe: { _ in .dead })
         #expect(outcomeFirst == .staleGatewayCleaned(previousURL: "http://127.0.0.1:1456/v1"))
 
-        let (sanitizedSecond, outcomeSecond) = await CodexStaleGatewayMigration.sanitizeConfigText(sanitizedFirst, probe: { _ in .dead })
+        let (sanitizedSecond, outcomeSecond) = await CodexStaleGatewayMigration.sanitizeConfigText(
+            sanitizedFirst,
+            probe: { _ in .dead })
         #expect(outcomeSecond == .clean)
         #expect(sanitizedSecond == sanitizedFirst)
     }
 
     @Test
     func `file-based migration preserves prior backup sentinel without overwriting`() async throws {
-        let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("codexbar-migration-test-\(UUID().uuidString)")
+        let tmpDir = URL(fileURLWithPath: NSTemporaryDirectory())
+            .appendingPathComponent("codexbar-migration-test-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: tmpDir, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: tmpDir) }
 
@@ -219,7 +223,11 @@ struct CodexStaleGatewayMigrationTests {
 
         // Verify a new distinct backup file was created
         let files = try FileManager.default.contentsOfDirectory(atPath: tmpDir.path)
-        let newBackups = files.filter { $0.contains("codexbar-migration-") && $0.hasSuffix(".bak") && $0 != ".real_config.toml.codexbar-migration-bak" }
+        let newBackups = files
+            .filter {
+                $0.contains("codexbar-migration-") && $0
+                    .hasSuffix(".bak") && $0 != ".real_config.toml.codexbar-migration-bak"
+            }
         #expect(newBackups.count == 1)
 
         // Verify real file was updated
