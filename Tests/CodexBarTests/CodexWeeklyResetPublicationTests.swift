@@ -128,7 +128,8 @@ extension CodexAccountScopedRefreshTests {
             settings: settings,
             suite: suite,
             snapshotStore: snapshotStore)
-        #expect(relaunchedStore.snapshots[.codex] == nil)
+        // This fork hydrates the active account's cached snapshot at startup.
+        #expect(relaunchedStore.snapshots[.codex]?.updatedAt == prior.updatedAt)
         #expect(relaunchedStore.codexAccountSnapshots.first?.snapshot?.updatedAt == prior.updatedAt)
         self.installContextualCodexProvider(on: relaunchedStore, sourceLabel: "oauth", kind: .oauth) { _ in
             try await laterLoader.load()
@@ -360,7 +361,8 @@ extension CodexAccountScopedRefreshTests {
             settings: settings,
             suite: suite,
             snapshotStore: snapshotStore)
-        #expect(store.snapshots[.codex] == nil)
+        // This fork hydrates the active account's cached snapshot at startup.
+        #expect(store.snapshots[.codex]?.updatedAt == prior.updatedAt)
         #expect(store.codexAccountSnapshots.first?.snapshot?.updatedAt == prior.updatedAt)
         self.installContextualCodexProvider(on: store) { _ in try await loader.load() }
         let recorder = CodexWeeklyPublicationEventRecorder(email: email)

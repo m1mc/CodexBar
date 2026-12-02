@@ -583,15 +583,18 @@ final class UsageStore {
             logName: "session")
         self.weeklyLimitResetDetectorStates = Self.loadWeeklyLimitResetDetectorStates(from: settings.userDefaults)
         if let codexAccountUsageSnapshotStore = self.codexAccountUsageSnapshotStore {
-            self.codexAccountSnapshots = codexAccountUsageSnapshotStore.load(
-                for: self.freshCodexVisibleAccountsForSnapshotHydration())
+            let hydrationAccounts = self.freshCodexVisibleAccountsForSnapshotHydration()
+            self.codexAccountSnapshots = codexAccountUsageSnapshotStore.load(for: hydrationAccounts)
             if let activeID = self.settings.codexVisibleAccountProjection.activeVisibleAccountID,
+               let activeAccount = hydrationAccounts.first(where: { $0.id == activeID }),
                let cached = self.codexAccountSnapshots.first(where: { $0.id == activeID }),
+               Self.cachedCodexSnapshotOwner(cached.account, matches: activeAccount),
                let snapshot = cached.snapshot
             {
                 // Provider-specific by design: cached account snapshots exist only for Codex visible accounts.
                 self.snapshots[.codex] = snapshot
                 self.lastKnownResetSnapshots[.codex] = snapshot
+                self.lastSourceLabels[.codex] = cached.sourceLabel
                 self.credits = cached.credits
                 self.lastCreditsSnapshot = cached.credits
                 let currentGuard = self.freshCodexAccountScopedRefreshGuard(

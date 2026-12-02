@@ -8,6 +8,15 @@ extension UsageStore {
         self.freshCodexVisibleAccountProjectionForAccountRefresh().visibleAccounts
     }
 
+    /// Startup hydration must not show a cached snapshot that belongs to another email or workspace.
+    static func cachedCodexSnapshotOwner(_ owner: CodexVisibleAccount, matches active: CodexVisibleAccount) -> Bool {
+        guard let ownerEmail = CodexIdentityResolver.normalizeEmail(owner.email),
+              ownerEmail == CodexIdentityResolver.normalizeEmail(active.email),
+              let ownerWorkspace = CodexOpenAIWorkspaceResolver.normalizeWorkspaceAccountID(owner.workspaceAccountID)
+        else { return false }
+        return ownerWorkspace == CodexOpenAIWorkspaceResolver.normalizeWorkspaceAccountID(active.workspaceAccountID)
+    }
+
     func tokenAccounts(for provider: UsageProvider) -> [ProviderTokenAccount] {
         guard TokenAccountSupportCatalog.support(for: provider) != nil else { return [] }
         return self.settings.tokenAccounts(for: provider)
