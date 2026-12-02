@@ -1004,7 +1004,7 @@ extension StatusItemBalanceDisplayTests {
     }
 
     @Test
-    func `Codex direct primary lane preserves binding weekly cap in status item and preview`() throws {
+    func `Codex direct primary lane keeps the session lane in status item and preview by default`() throws {
         let settings = self.makeSettings(
             suiteName: "StatusItemBalanceDisplayTests-codex-direct-lane-cap",
             provider: .codex)
@@ -1043,8 +1043,9 @@ extension StatusItemBalanceDisplayTests {
 
         for data in [statusItemData, previewData] {
             let primary = try #require(data.primary)
-            #expect(primary.usedPercent == 100)
-            #expect(primary.resetsAt == weeklyReset)
+            // This fork caps the session on weekly exhaustion only with CodexCapSessionOnWeeklyExhaustion set.
+            #expect(primary.usedPercent == 1)
+            #expect(primary.resetsAt != weeklyReset)
         }
     }
 

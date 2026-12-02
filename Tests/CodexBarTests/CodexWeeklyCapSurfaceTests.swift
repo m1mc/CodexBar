@@ -8,7 +8,7 @@ import Testing
 @Suite(.serialized)
 struct CodexWeeklyCapSurfaceTests {
     @Test
-    func `menu card session metric shows weekly cap and reset`() throws {
+    func `menu card session metric keeps its own percent and reset by default`() throws {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let metadata = try #require(ProviderDefaults.metadata[.codex])
         let weeklyReset = now.addingTimeInterval(4 * 24 * 60 * 60)
@@ -59,13 +59,14 @@ struct CodexWeeklyCapSurfaceTests {
 
         let session = try #require(model.metrics.first { $0.id == "primary" })
         let weekly = try #require(model.metrics.first { $0.id == "secondary" })
-        #expect(session.percent == 0)
-        #expect(session.resetText == weekly.resetText)
+        // This fork caps the session on weekly exhaustion only with CodexCapSessionOnWeeklyExhaustion set.
+        #expect(session.percent == 99)
+        #expect(session.resetText != weekly.resetText)
         #expect(session.resetText != nil)
     }
 
     @Test
-    func `primary menu bar metric and credits follow binding weekly reset`() {
+    func `primary menu bar metric keeps the session lane by default and credits follow the weekly reset`() {
         let settings = SettingsStore(
             configStore: testConfigStore(suiteName: "CodexWeeklyCapSurfaceTests-menu-bar"),
             zaiTokenStore: NoopZaiTokenStore())
@@ -118,8 +119,9 @@ struct CodexWeeklyCapSurfaceTests {
             snapshot: snapshot,
             now: weeklyReset)
 
-        #expect(capped?.remainingPercent == 0)
-        #expect(capped?.resetsAt == weeklyReset)
+        // This fork caps the session on weekly exhaustion only with CodexCapSessionOnWeeklyExhaustion set.
+        #expect(capped?.remainingPercent == 99)
+        #expect(capped?.resetsAt == sessionReset)
         #expect(reset?.remainingPercent == 99)
         #expect(reset?.resetsAt == sessionReset)
         #expect(cappedCredits == 80)
