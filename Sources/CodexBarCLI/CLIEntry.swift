@@ -487,7 +487,9 @@ enum CodexBarCLI {
 
     private static let valueTakingOptions: Set<String> = [
         "--format", "-f", "--source", "--account", "--account-index",
-        "--web-timeout", "--min-remaining", "--window", "--timeout", "--log-level"
+        "--web-timeout", "--min-remaining", "--window", "--timeout", "--log-level",
+        // `--period all` must keep `all` as its value, not read it as the provider selection `all`.
+        "--period",
     ]
 
     private static func isProviderName(_ arg: String) -> Bool {
