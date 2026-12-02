@@ -234,8 +234,10 @@ struct AntigravityCLILaneParityTests {
         #expect(!text.contains("Pace:"))
     }
 
+    // This fork shows untouched families by default (AntigravityHideIdleFamilies opts in to hiding them),
+    // so a 100%-available quota stays visible.
     @Test
-    func `an untouched quota family drops out of the rendered lanes`() {
+    func `an untouched quota family stays in the rendered lanes by default`() {
         let text = Self.renderedText(Self.quotaSummarySnapshot(
             geminiSessionPercent: 2,
             geminiWeeklyPercent: 4,
@@ -243,7 +245,7 @@ struct AntigravityCLILaneParityTests {
 
         #expect(text.contains("Gemini 5-hour: 98% left"))
         #expect(text.contains("Gemini weekly: 96% left"))
-        #expect(!text.contains("Claude/GPT"))
+        #expect(text.contains("Claude/GPT 5-hour: 100% left"))
     }
 
     @Test
@@ -298,13 +300,13 @@ struct AntigravityCLILaneParityTests {
     }
 
     @Test
-    func `cards metric collection drops an untouched family`() {
+    func `cards metric collection keeps an untouched family by default`() {
         let labels = Self.cardMetricLabels(Self.quotaSummarySnapshot(
             geminiSessionPercent: 2,
             geminiWeeklyPercent: 4,
             thirdPartySessionPercent: 0))
 
-        #expect(labels == ["Gemini 5-hour", "Gemini weekly"])
+        #expect(labels == ["Gemini 5-hour", "Gemini weekly", "Claude/GPT 5-hour"])
     }
 
     @Test
