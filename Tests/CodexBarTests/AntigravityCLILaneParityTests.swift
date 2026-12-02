@@ -234,8 +234,8 @@ struct AntigravityCLILaneParityTests {
         #expect(!text.contains("Pace:"))
     }
 
-    // This fork shows untouched families by default (AntigravityHideIdleFamilies opts in to hiding them),
-    // so a 100%-available quota stays visible.
+    /// This fork shows untouched families by default (AntigravityHideIdleFamilies opts in to hiding them),
+    /// so a 100%-available quota stays visible.
     @Test
     func `an untouched quota family stays in the rendered lanes by default`() {
         let text = Self.renderedText(Self.quotaSummarySnapshot(
