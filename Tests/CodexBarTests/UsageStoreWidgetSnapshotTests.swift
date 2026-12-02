@@ -388,7 +388,7 @@ struct UsageStoreWidgetSnapshotTests {
     }
 
     @Test
-    func `widget snapshot hides untouched antigravity model families`() async throws {
+    func `widget snapshot keeps untouched antigravity model families by default`() async throws {
         let suite = "UsageStoreWidgetSnapshotTests-antigravity-untouched-family"
         let defaults = try #require(UserDefaults(suiteName: suite))
         defaults.removePersistentDomain(forName: suite)
@@ -443,9 +443,12 @@ struct UsageStoreWidgetSnapshotTests {
         await store.widgetSnapshotPersistTask?.value
 
         let entry = try #require(widgetSnapshots.last?.entries.first { $0.provider == .antigravity })
+        // This fork keeps untouched families visible unless AntigravityHideIdleFamilies is set.
         #expect(entry.usageRows?.map(\.title) == [
             "Gemini 5-hour",
             "Gemini weekly",
+            "Claude/GPT 5-hour",
+            "Claude/GPT weekly",
         ])
     }
 
