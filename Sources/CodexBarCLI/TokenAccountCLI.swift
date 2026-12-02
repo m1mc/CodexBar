@@ -144,6 +144,7 @@ struct TokenAccountCLIContext {
         }
 
         // Align with ambient local agy login if present in registered accounts
+        // Provider-specific by design: only Antigravity has an ambient local agy login to align the selected account with.
         if provider == .antigravity,
            let ambientEmail = Self.ambientAntigravityEmail(),
            let match = data.accounts.first(where: {
@@ -359,6 +360,7 @@ struct TokenAccountCLIContext {
                     }
                     return "\(desc) -> use '--account \(account.id)' or '--account-index \(idx)'"
                 }
+                // Provider-specific by design: this lookup resolves Codex accounts by email and workspace, so the ambiguity error names Codex.
                 throw TokenAccountCLIError.ambiguousAccount(.codex, label, candidates)
             }
 

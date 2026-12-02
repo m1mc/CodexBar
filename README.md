@@ -10,7 +10,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-6e5aff?style=flat-square)](LICENSE)
 [![Site](https://img.shields.io/badge/site-codexbar.app-16d3b4?style=flat-square)](https://codexbar.app)
 
-<a href="https://codexbar.app"><img src="docs/social.png?v=f2cf83568fcfb6cd" alt="CodexBar — every AI coding limit in your menu bar. 112 providers." width="100%" /></a>
+<a href="https://codexbar.app"><img src="docs/social.png?v=ff8205d513633bfa" alt="CodexBar — every AI coding limit in your menu bar. 114 providers." width="100%" /></a>
 
 Tiny macOS 14+ menu bar app that keeps **AI coding-provider limits visible** and shows when each window resets. See the [supported providers](#providers) below. One status item per provider, or Merge Icons mode with a provider switcher. No Dock icon, minimal UI, dynamic bar icons.
 
@@ -29,15 +29,11 @@ Also available as a [Linux desktop app](Integrations/Linux/README.md) with usage
 
 ### macOS app
 
-Requires macOS 14+ (Sonoma). Download from [GitHub Releases](https://github.com/m1mc/CodexBar/releases), or install with Homebrew:
+Requires macOS 14+ (Sonoma). Download from [GitHub Releases](https://github.com/steipete/CodexBar/releases), or install with Homebrew:
 
 ```bash
-brew tap m1mc/codexbar https://github.com/m1mc/CodexBar
-brew install --cask m1mc/codexbar/codexbar
+brew install --cask codexbar
 ```
-
-Homebrew installs update in-app from this tap only; casks from `homebrew/cask` or `steipete/tap` ship upstream builds.
-Manual DMG installs keep the same daily update check against `m1mc/CodexBar` releases and update in one click.
 
 ### Linux desktop and Omarchy
 
@@ -47,9 +43,7 @@ Qt 6.4+, and a separately installed CodexBar CLI. Python 3 runs the per-user ins
 
 Follow the [Linux installation guide](Integrations/Linux/README.md#install-release-archives)
 for Arch/Omarchy, Fedora, and Debian/Ubuntu runtime packages, verified release
-downloads, and upgrades. Debian/Ubuntu can install the release `.deb` directly;
-Arch and Omarchy use pacman plus the release archive because `.deb` is not native to Arch.
-It keeps the CLI's resource bundle beside its executable
+downloads, and upgrades. It keeps the CLI's resource bundle beside its executable
 and installs a launcher and optional login startup. Open Settings to choose
 providers, then authenticate through the provider's CLI or configure its API key.
 GNOME may need a tray extension; the app's windows work without a tray.
@@ -58,27 +52,18 @@ See the [macOS feature comparison](Integrations/Linux/MAC_COMPARISON.md) for
 supported features and remaining gaps.
 
 ### CLI Tarballs (macOS/Linux)
-Homebrew formula (after tapping `m1mc/codexbar` as above):
+Homebrew formula (Linux today):
 ```bash
-brew install --formula m1mc/codexbar/codexbar
-brew upgrade --formula m1mc/codexbar/codexbar
-```
-Mise (macOS/Linux):
-```bash
-mise use -g 'ubi:m1mc/CodexBar[exe=CodexBarCLI]'
-mise upgrade 'ubi:m1mc/CodexBar'
-# mise installs a codexbarcli shim; symlink it if you want the codexbar name
-ln -sfn "$(mise which codexbarcli)" ~/.local/bin/codexbar
+brew install steipete/tap/codexbar
 ```
 Arch Linux AUR package:
 ```bash
 yay -S codexbar-cli
 ```
-Update the CLI with `codexbar update --check` or `codexbar update --install`.
 Or download release tarballs from GitHub Releases:
-- macOS: `CodexBarCLI-macos-arm64.tar.gz`, `CodexBarCLI-macos-x86_64.tar.gz`
-- Linux (glibc): `CodexBarCLI-linux-aarch64.tar.gz`, `CodexBarCLI-linux-x86_64.tar.gz`
-- Linux (static musl): `CodexBarCLI-linux-musl-aarch64.tar.gz`, `CodexBarCLI-linux-musl-x86_64.tar.gz`
+- macOS: `CodexBarCLI-v<tag>-macos-arm64.tar.gz`, `CodexBarCLI-v<tag>-macos-x86_64.tar.gz`
+- Linux (glibc): `CodexBarCLI-v<tag>-linux-aarch64.tar.gz`, `CodexBarCLI-v<tag>-linux-x86_64.tar.gz`
+- Linux (static musl): `CodexBarCLI-v<tag>-linux-musl-aarch64.tar.gz`, `CodexBarCLI-v<tag>-linux-musl-x86_64.tar.gz`
 
 ### macOS first run
 - Open Settings → Providers and enable what you use.
@@ -143,7 +128,7 @@ See [CLI configuration](docs/cli-configuration.md) for the full flow.
 - [Windsurf](docs/windsurf.md) — Browser localStorage session import or local SQLite cache for plan usage.
 - [Zed](docs/zed.md) — Zed editor Keychain session for plan, edit-prediction quota, billing cycle, and overdue invoices.
 - [Perplexity](docs/perplexity.md) — Account usage credits from Perplexity usage data.
-- [Xiaomi MiMo](docs/mimo.md) — Browser cookies for balance and token-plan usage.
+- [Xiaomi MiMo](docs/mimo.md) — Token Plan API keys for quota, or browser cookies for console balance and usage.
 - [Doubao](docs/doubao.md) — API key for Volcengine Ark request-limit probes.
 - [Sakana AI](docs/sakana.md) — Manual Cookie header for 5-hour and weekly quota windows.
 - [Abacus AI](docs/abacus.md) — Browser cookie auth for ChatLLM/RouteLLM compute credit tracking.
@@ -194,9 +179,7 @@ See [CLI configuration](docs/cli-configuration.md) for the full flow.
 - [Atlas Cloud](docs/atlascloud.md) — API key for the account's available USD balance.
 - [Vercel AI Gateway](docs/vercel.md) — API key for the team's USD balance and lifetime spend.
 - [xKiro](docs/xkiro.md) — API key for daily free-token usage, remaining allowance, and the midnight UTC reset.
-- Open to new providers: [provider authoring guide](docs/provider.md).
-
-<!-- Generated provider additions: Scripts/regenerate-provider-docs.mjs -->
+  <!-- Generated provider additions: Scripts/regenerate-provider-docs.mjs -->
 - [Langdock](docs/langdock.md) — Selected Edge, Chrome, or Safari profile → personal included session and weekly limits (`web`, macOS).
 - [Soniox](docs/soniox.md) — Organization API key for prepaid USD balance and monthly spend against the organization budget.
 - [X API](docs/xapi.md) — Browser or manual console.x.com cookies for prepaid and free credits, including negative balances.
@@ -220,9 +203,12 @@ See [CLI configuration](docs/cli-configuration.md) for the full flow.
 - [Chatbox AI](docs/chatbox.md) — API token
 - [abliteration.ai](docs/abliteration.md) — API key for prepaid USD credits and cumulative usage.
 - [OpenDesign](docs/opendesign.md) — Browser or manual session cookies for the active workspace's five-hour and weekly subscription allowance.
-- [SiliconFlow](docs/siliconflow.md) — API key for the prepaid account balance on the China (CNY) or international (USD) API.
+- [SiliconFlow](docs/siliconflow.md) — API key in Auto/API; explicit Web for the China (CNY) console balance. International API balances use USD.
 - [Tripo](docs/tripo.md) — API key for available and reserved account credits from the official account balance endpoint.
+- [Google Developer Program](docs/googledeveloper.md) — Browser or manual me.developers.google.com session cookies for the current monthly Gen AI & Cloud credit of Google AI Pro and Ultra.
+- [TrustedRouter](docs/trustedrouter.md) — API key for the key's remaining limit and daily, weekly, monthly, and total spend.
 <!-- End generated provider additions -->
+- Open to new providers: [provider authoring guide](docs/provider.md).
 
 ## Icon & Screenshot
 The menu bar icon is a tiny usage meter. Bar meaning is provider-specific, and errors/stale data can dim the icon or
