@@ -58,7 +58,7 @@ struct CodexCombinedMetricHighestUsageTests {
     }
 
     @Test
-    func `combined codex metric excludes an actively binding weekly cap`() {
+    func `combined codex metric keeps an exhausted weekly lane when the cap is not opted in`() {
         let store = self.makeStore(suiteName: "CodexCombinedMetricHighestUsageTests-binding-weekly-cap")
         let now = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -84,8 +84,9 @@ struct CodexCombinedMetricHighestUsageTests {
             provider: .claude)
 
         let highest = store.providerWithHighestUsage(now: now)
-        #expect(highest?.provider == .claude)
-        #expect(highest?.usedPercent == 80)
+        // This fork caps the session on weekly exhaustion only with CodexCapSessionOnWeeklyExhaustion set.
+        #expect(highest?.provider == .codex)
+        #expect(highest?.usedPercent == 100)
     }
 
     @Test

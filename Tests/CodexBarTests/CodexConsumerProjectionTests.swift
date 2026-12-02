@@ -493,7 +493,7 @@ struct CodexConsumerProjectionTests {
     }
 
     @Test
-    func `exhausted weekly lane caps session display until weekly reset`() throws {
+    func `exhausted weekly lane leaves session display uncapped by default`() throws {
         let store = self.makeStore(suite: "CodexConsumerProjectionTests-weekly-caps-session")
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let sessionReset = now.addingTimeInterval(3 * 3600)
@@ -518,15 +518,16 @@ struct CodexConsumerProjectionTests {
         let session = try #require(projection.rateWindow(for: .session))
         let weekly = try #require(projection.rateWindow(for: .weekly))
 
-        #expect(session.remainingPercent == 0)
-        #expect(session.resetsAt == weeklyReset)
+        // This fork caps the session on weekly exhaustion only with CodexCapSessionOnWeeklyExhaustion set.
+        #expect(session.remainingPercent == 99)
+        #expect(session.resetsAt == sessionReset)
         #expect(weekly.remainingPercent == 0)
         #expect(weekly.resetsAt == weeklyReset)
         #expect(projection.planUtilizationLanes.first?.window.usedPercent == 1)
     }
 
     @Test
-    func `exhausted weekly lane retargets session reset when session is also exhausted`() throws {
+    func `exhausted weekly lane keeps the session reset when session is also exhausted by default`() throws {
         let store = self.makeStore(suite: "CodexConsumerProjectionTests-weekly-caps-both-exhausted")
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let sessionReset = now.addingTimeInterval(42 * 60)
@@ -550,9 +551,9 @@ struct CodexConsumerProjectionTests {
         let projection = store.codexConsumerProjection(surface: .liveCard, now: now)
         let session = try #require(projection.rateWindow(for: .session))
 
+        // This fork caps the session on weekly exhaustion only with CodexCapSessionOnWeeklyExhaustion set.
         #expect(session.remainingPercent == 0)
-        #expect(session.resetsAt == weeklyReset)
-        #expect(session.resetsAt != sessionReset)
+        #expect(session.resetsAt == sessionReset)
     }
 
     @Test
@@ -614,7 +615,7 @@ struct CodexConsumerProjectionTests {
     }
 
     @Test
-    func `exhausted weekly lane leaves session reset unknown when weekly reset is unknown`() throws {
+    func `exhausted weekly lane with unknown reset leaves the session untouched by default`() throws {
         let store = self.makeStore(suite: "CodexConsumerProjectionTests-weekly-caps-unknown-reset")
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let sessionReset = now.addingTimeInterval(42 * 60)
@@ -637,9 +638,10 @@ struct CodexConsumerProjectionTests {
         let projection = store.codexConsumerProjection(surface: .liveCard, now: now)
         let session = try #require(projection.rateWindow(for: .session))
 
-        #expect(session.remainingPercent == 0)
-        #expect(session.resetsAt == nil)
-        #expect(session.resetDescription == nil)
+        // This fork caps the session on weekly exhaustion only with CodexCapSessionOnWeeklyExhaustion set.
+        #expect(session.remainingPercent == 99)
+        #expect(session.resetsAt == sessionReset)
+        #expect(session.resetDescription == "in 42m")
     }
 
     @Test
