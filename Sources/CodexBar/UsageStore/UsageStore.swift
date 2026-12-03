@@ -604,7 +604,9 @@ final class UsageStore {
                 self.lastCodexAccountScopedRefreshGuard = currentGuard
             }
         }
-        self.accountSnapshots = Self.loadTokenAccountSnapshotsFromDisk()
+        self.accountSnapshots = self.startupBehavior.automaticallyStartsBackgroundWork
+            ? Self.loadTokenAccountSnapshotsFromDisk()
+            : [:]
         for provider in UsageProvider.allCases {
             if let activeAccount = self.settings.effectiveSelectedTokenAccount(for: provider),
                let cached = self.accountSnapshots[provider.instanceID]?
