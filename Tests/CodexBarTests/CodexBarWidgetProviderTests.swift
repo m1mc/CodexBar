@@ -656,7 +656,7 @@ struct CodexBarWidgetProviderTests {
     }
 
     @Test
-    func `codex exhausted weekly cap blocks the session chart until weekly reset`() throws {
+    func `codex exhausted weekly quota leaves the session chart alone unless the user opts in`() throws {
         let weeklyReset = Date(timeIntervalSince1970: 1_800_000_000)
         let snapshot = Self.burnSnapshot(
             provider: .codex,
@@ -666,10 +666,11 @@ struct CodexBarWidgetProviderTests {
             secondaryReset: weeklyReset)
         let state = try #require(BurnDownState(snapshot: snapshot, provider: .codex, selection: .session))
 
-        #expect(state.secondaryGloballyCapsPrimary)
-        #expect(state.primaryWindow?.remainingPercent == 0)
-        #expect(state.blankPrimaryChart)
-        #expect(state.selectedResetOverride == weeklyReset)
+        // This fork caps the session on weekly exhaustion only with CodexCapSessionOnWeeklyExhaustion set.
+        #expect(!state.secondaryGloballyCapsPrimary)
+        #expect(state.primaryWindow?.remainingPercent == 20)
+        #expect(!state.blankPrimaryChart)
+        #expect(state.selectedResetOverride == nil)
     }
 
     @Test

@@ -291,6 +291,7 @@ struct TokenAccountCLISelectionTests {
     }
 
     @Test
+    // swiftlint:disable:next function_body_length
     func `codex selection resolves visible accounts by email, label, index and allAccounts`() throws {
         let storeDir = FileManager.default.temporaryDirectory
             .appendingPathComponent("codex-cli-test-\(UUID().uuidString)", isDirectory: true)

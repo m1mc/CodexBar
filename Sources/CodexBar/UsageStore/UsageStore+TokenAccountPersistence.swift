@@ -43,6 +43,8 @@ extension UsageStore {
     }
 
     func saveTokenAccountSnapshotsToDisk() {
+        // Like the other file-backed stores, tests never read or write the user's snapshot file.
+        guard self.startupBehavior.automaticallyStartsBackgroundWork else { return }
         let url = Self.tokenAccountSnapshotsFileURL()
         let directory = url.deletingLastPathComponent()
         var records: [PersistedTokenAccountRecord] = []

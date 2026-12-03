@@ -73,7 +73,9 @@ struct BurnDownCapabilityTests {
             #expect(state.window(for: .primary)?.windowMinutes == 1440)
             #expect(state.combinedSelections == [.primary, .secondary])
 
-            let capped = try #require(BurnDownState(
+            // This fork caps the session on weekly exhaustion only when the user opts in
+            // (CodexCapSessionOnWeeklyExhaustion / ClaudeCapSessionOnWeeklyExhaustion), so it stays uncapped.
+            let uncapped = try #require(BurnDownState(
                 snapshot: Self.snapshot(
                     provider: provider,
                     primary: Self.window(minutes: 1440),
@@ -81,9 +83,9 @@ struct BurnDownCapabilityTests {
                 provider: provider,
                 selection: .primary,
                 now: Date(timeIntervalSince1970: 1_700_000_000)))
-            #expect(capped.selectedWindow?.remainingPercent == 0)
-            #expect(capped.blankPrimaryChart)
-            #expect(capped.selectedResetOverride == capped.secondaryWindow?.resetsAt)
+            #expect(uncapped.selectedWindow?.remainingPercent == 80)
+            #expect(!uncapped.blankPrimaryChart)
+            #expect(uncapped.selectedResetOverride == nil)
         }
     }
 
@@ -230,16 +232,16 @@ struct BurnDownCapabilityTests {
     }
 
     @Test
-    func `exhausted weekly quota still caps a session when its reset is unknown`() throws {
+    func `exhausted weekly quota leaves the session uncapped unless the user opts in`() throws {
         let weekly = RateWindow(usedPercent: 100, windowMinutes: 10080, resetsAt: nil, resetDescription: nil)
         for provider in [UsageProvider.codex, .claude] {
             let state = try #require(BurnDownState(
                 snapshot: Self.snapshot(provider: provider, primary: Self.window(minutes: 300), secondary: weekly),
                 provider: provider,
                 selection: .session))
-            #expect(state.secondaryExhausted)
-            #expect(state.selectedWindow?.remainingPercent == 0)
-            #expect(state.blankPrimaryChart)
+            #expect(!state.secondaryExhausted)
+            #expect(state.selectedWindow?.remainingPercent == 80)
+            #expect(!state.blankPrimaryChart)
             #expect(state.selectedResetOverride == nil)
             #expect(state.window(for: .weekly) == nil)
         }

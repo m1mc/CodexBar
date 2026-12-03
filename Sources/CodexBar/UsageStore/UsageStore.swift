@@ -120,6 +120,7 @@ extension UsageStore {
 
 @MainActor
 @Observable
+// swiftlint:disable:next type_body_length
 final class UsageStore {
     nonisolated static let resetBoundaryRefreshGraceSeconds: TimeInterval = 30
     nonisolated static let resetBoundaryRefreshMinimumDelaySeconds: TimeInterval = 5
@@ -582,15 +583,18 @@ final class UsageStore {
             logName: "session")
         self.weeklyLimitResetDetectorStates = Self.loadWeeklyLimitResetDetectorStates(from: settings.userDefaults)
         if let codexAccountUsageSnapshotStore = self.codexAccountUsageSnapshotStore {
-            self.codexAccountSnapshots = codexAccountUsageSnapshotStore.load(
-                for: self.freshCodexVisibleAccountsForSnapshotHydration())
+            let hydrationAccounts = self.freshCodexVisibleAccountsForSnapshotHydration()
+            self.codexAccountSnapshots = codexAccountUsageSnapshotStore.load(for: hydrationAccounts)
             if let activeID = self.settings.codexVisibleAccountProjection.activeVisibleAccountID,
+               let activeAccount = hydrationAccounts.first(where: { $0.id == activeID }),
                let cached = self.codexAccountSnapshots.first(where: { $0.id == activeID }),
+               Self.cachedCodexSnapshotOwner(cached.account, matches: activeAccount),
                let snapshot = cached.snapshot
             {
                 // Provider-specific by design: cached account snapshots exist only for Codex visible accounts.
                 self.snapshots[.codex] = snapshot
                 self.lastKnownResetSnapshots[.codex] = snapshot
+                self.lastSourceLabels[.codex] = cached.sourceLabel
                 self.credits = cached.credits
                 self.lastCreditsSnapshot = cached.credits
                 let currentGuard = self.freshCodexAccountScopedRefreshGuard(
@@ -600,11 +604,14 @@ final class UsageStore {
                 self.lastCodexAccountScopedRefreshGuard = currentGuard
             }
         }
-        self.accountSnapshots = Self.loadTokenAccountSnapshotsFromDisk()
+        self.accountSnapshots = self.startupBehavior.automaticallyStartsBackgroundWork
+            ? Self.loadTokenAccountSnapshotsFromDisk()
+            : [:]
         for provider in UsageProvider.allCases {
             if let activeAccount = self.settings.effectiveSelectedTokenAccount(for: provider),
-               let cached = self.accountSnapshots[provider.instanceID]?.first(where: { $0.account.id == activeAccount.id }),
-               let snapshot = cached.snapshot
+               let cached = self.accountSnapshots[provider.instanceID]?
+                   .first(where: { $0.account.id == activeAccount.id }),
+                   let snapshot = cached.snapshot
             {
                 self.snapshots[provider.instanceID] = snapshot
                 self.lastKnownResetSnapshots[provider.instanceID] = snapshot

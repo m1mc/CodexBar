@@ -45,9 +45,10 @@ enum AntigravityLoginRunner {
                 let configuration = NSWorkspace.OpenConfiguration()
                 configuration.activates = true
                 if let appURL = NSWorkspace.shared.urlForApplication(toOpen: authURL) {
-                    NSWorkspace.shared.open([authURL], withApplicationAt: appURL, configuration: configuration) { app, _ in
-                        app?.activate(options: .activateAllWindows)
-                    }
+                    NSWorkspace.shared
+                        .open([authURL], withApplicationAt: appURL, configuration: configuration) { app, _ in
+                            app?.activate(options: .activateAllWindows)
+                        }
                     return true
                 }
                 return NSWorkspace.shared.open(authURL)

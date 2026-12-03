@@ -18,3 +18,4 @@
 - Do not manually edit `~/.codex/auth.json` or `~/.codex/config.toml` when Codexbar can perform the operation.
 - Do not print `access_token`, `refresh_token`, or `id_token` in logs, output, or summaries.
 - Keep user credentials and OAuth secrets strictly safe and never commit real client configuration.
+- Never run tests/checks or ad-hoc validation that can display macOS Keychain prompts. Live provider probes, browser-cookie imports, `codexbar usage` against real accounts, and real SecItem reads must be explicitly requested; otherwise use parser tests, stubs, test stores, or `KeychainNoUIQuery`.

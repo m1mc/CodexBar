@@ -46,7 +46,7 @@ struct MenuCardBindingQuotaTests {
     }
 
     @Test
-    func `weekly exhaustion caps the session row with the weekly reset`() throws {
+    func `claude weekly exhaustion leaves the session row uncapped by default`() throws {
         let snapshot = UsageSnapshot(
             primary: self.primary(resetsAt: self.now.addingTimeInterval(2 * 3600)),
             secondary: self.primary(
@@ -59,8 +59,9 @@ struct MenuCardBindingQuotaTests {
 
         let model = try self.model(provider: .claude, snapshot: snapshot)
         let session = try #require(model.metrics.first { $0.id == "primary" })
-        #expect(session.percentLabel == "0% left")
-        #expect(session.resetText == "Resets in 3d 5h")
+        // This fork caps the session on weekly exhaustion only with ClaudeCapSessionOnWeeklyExhaustion set.
+        #expect(session.percentLabel == "60% left")
+        #expect(session.resetText == "Resets in 2h")
         let weekly = try #require(model.metrics.first { $0.id == "secondary" })
         #expect(weekly.percentLabel == "0% left")
     }
@@ -270,7 +271,7 @@ struct MenuCardBindingQuotaTests {
     }
 
     @Test
-    func `used direction renders the capped row as fully used`() throws {
+    func `used direction renders an uncapped claude session row by default`() throws {
         let snapshot = UsageSnapshot(
             primary: self.primary(resetsAt: self.now.addingTimeInterval(2 * 3600)),
             secondary: self.primary(
@@ -283,12 +284,13 @@ struct MenuCardBindingQuotaTests {
 
         let model = try self.model(provider: .claude, snapshot: snapshot, usageBarsShowUsed: true)
         let session = try #require(model.metrics.first { $0.id == "primary" })
-        #expect(session.percentLabel == "100% used")
-        #expect(session.resetText == "Resets in 3d")
+        // This fork caps the session on weekly exhaustion only with ClaudeCapSessionOnWeeklyExhaustion set.
+        #expect(session.percentLabel == "40% used")
+        #expect(session.resetText == "Resets in 2h")
     }
 
     @Test
-    func `textual binding reset shows instead of a dead percent`() throws {
+    func `textual weekly reset leaves the claude session row untouched by default`() throws {
         let snapshot = UsageSnapshot(
             primary: self.primary(resetsAt: self.now.addingTimeInterval(2 * 3600)),
             secondary: self.primary(
@@ -302,8 +304,9 @@ struct MenuCardBindingQuotaTests {
 
         let model = try self.model(provider: .claude, snapshot: snapshot)
         let session = try #require(model.metrics.first { $0.id == "primary" })
-        #expect(session.percentLabel == "0% left")
-        #expect(session.resetText == "Resets in 6 hours")
+        // This fork caps the session on weekly exhaustion only with ClaudeCapSessionOnWeeklyExhaustion set.
+        #expect(session.percentLabel == "60% left")
+        #expect(session.resetText == "Resets in 2h")
     }
 
     @Test

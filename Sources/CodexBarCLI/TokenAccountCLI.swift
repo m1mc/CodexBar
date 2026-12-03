@@ -47,7 +47,8 @@ enum TokenAccountCLIError: LocalizedError, Equatable {
         case let .ambiguousAccount(provider, label, candidates):
             var msg = "Multiple accounts match '\(label)' for \(provider.rawValue)."
             if !candidates.isEmpty {
-                msg += " Please specify by unique ID or --account-index:\n" + candidates.map { "  - \($0)" }.joined(separator: "\n")
+                msg += " Please specify by unique ID or --account-index:\n" + candidates.map { "  - \($0)" }
+                    .joined(separator: "\n")
             }
             return msg
         case .antigravityCLIAccountSelectionUnsupported:
@@ -129,7 +130,8 @@ struct TokenAccountCLIContext {
             } else if matches.count > 1 {
                 let candidates = matches.map { account -> String in
                     let idx = (data.accounts.firstIndex(where: { $0.id == account.id }) ?? 0) + 1
-                    return "\(account.label) (ID: \(account.id.uuidString)) -> use '--account \(account.id.uuidString)' or '--account-index \(idx)'"
+                    return "\(account.label) (ID: \(account.id.uuidString)) -> "
+                        + "use '--account \(account.id.uuidString)' or '--account-index \(idx)'"
                 }
                 throw TokenAccountCLIError.ambiguousAccount(provider, label, candidates)
             }
@@ -144,7 +146,8 @@ struct TokenAccountCLIContext {
         }
 
         // Align with ambient local agy login if present in registered accounts
-        // Provider-specific by design: only Antigravity has an ambient local agy login to align the selected account with.
+        // Provider-specific by design: only Antigravity has an ambient local agy login to align the selected account
+        // with.
         if provider == .antigravity,
            let ambientEmail = Self.ambientAntigravityEmail(),
            let match = data.accounts.first(where: {
@@ -165,7 +168,9 @@ struct TokenAccountCLIContext {
         guard let data = try? Data(contentsOf: tokenURL),
               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return nil }
-        if let idEmail = json["id_token_email"] as? String, !idEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        if let idEmail = json["id_token_email"] as? String,
+           !idEmail.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        {
             return idEmail.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         }
         if let email = json["email"] as? String, !email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -360,7 +365,8 @@ struct TokenAccountCLIContext {
                     }
                     return "\(desc) -> use '--account \(account.id)' or '--account-index \(idx)'"
                 }
-                // Provider-specific by design: this lookup resolves Codex accounts by email and workspace, so the ambiguity error names Codex.
+                // Provider-specific by design: this lookup resolves Codex accounts by email and workspace, so the
+                // ambiguity error names Codex.
                 throw TokenAccountCLIError.ambiguousAccount(.codex, label, candidates)
             }
 

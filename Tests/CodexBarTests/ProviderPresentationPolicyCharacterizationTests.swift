@@ -281,7 +281,8 @@ struct ProviderPresentationPolicyCharacterizationTests {
                 provider: provider,
                 selection: .session,
                 now: self.now))
-            #expect(state.secondaryGloballyCapsPrimary == [.codex, .claude].contains(provider))
+            // This fork pins the Codex and Claude weekly cap behind opt-in defaults, so no provider caps by default.
+            #expect(!state.secondaryGloballyCapsPrimary)
         }
     }
 

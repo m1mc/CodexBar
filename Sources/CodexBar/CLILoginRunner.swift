@@ -132,7 +132,7 @@ enum CLILoginRunner {
     {
         while !Task.isCancelled {
             let output = self.combinedOutput(stdout: stdout.currentSnapshot(), stderr: stderr.currentSnapshot())
-            if let _ = self.authorizationURL(in: output) {
+            if self.authorizationURL(in: output) != nil {
                 guard !Task.isCancelled else { return }
                 onProgress(output)
                 return

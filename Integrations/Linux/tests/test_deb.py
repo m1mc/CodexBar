@@ -11,10 +11,12 @@ class DebianPackageTests(unittest.TestCase):
     def test_deb_contains_launcher_and_runtime_metadata(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            subprocess.run(['python3', str(REPO / 'Integrations/Linux/package_deb.py'),
-                            '--binary', '/usr/bin/true', '--version', '0.0.0-test',
-                            '--output', str(root)], check=True, capture_output=True)
+            result = subprocess.run(['python3', str(REPO / 'Integrations/Linux/package_deb.py'),
+                                     '--binary', '/usr/bin/true', '--version', '0.0.0-test',
+                                     '--output', str(root)], check=True, capture_output=True, text=True)
             package = next(root.glob('*.deb'))
+            # The release action reads stdout as the package path, so dpkg-deb's progress must not reach it.
+            self.assertEqual(result.stdout.strip(), str(package))
             self.assertRegex(package.name, r'^CodexBarDesktop-v0\.0\.0-test-linux-(amd64|arm64)\.deb$')
 
             info = subprocess.check_output(['dpkg-deb', '--info', str(package)], text=True)

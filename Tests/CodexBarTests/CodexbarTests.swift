@@ -660,7 +660,7 @@ struct CodexBarTests {
     }
 
     @Test
-    func `codex icon caps session only until exhausted weekly lane resets`() {
+    func `codex icon leaves the session uncapped by an exhausted weekly lane unless the user opts in`() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         let weeklyReset = now.addingTimeInterval(3600)
         let snapshot = UsageSnapshot(
@@ -687,7 +687,8 @@ struct CodexBarTests {
             showUsed: false,
             now: weeklyReset)
 
-        #expect(capped.primary == 0)
+        // This fork caps the session on weekly exhaustion only with CodexCapSessionOnWeeklyExhaustion set.
+        #expect(capped.primary == 99)
         #expect(capped.secondary == 0)
         #expect(reset.primary == 99)
         #expect(reset.secondary == nil)

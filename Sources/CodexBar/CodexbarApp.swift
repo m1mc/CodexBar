@@ -528,12 +528,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             switch result.outcome {
             case let .staleGatewayCleaned(previousURL):
                 CodexBarLog.logger(LogCategories.codexAccounts).warning(
-                    "CodexBar migrated stale gateway config from \(previousURL). Existing background Codex sessions may retain the previous route in memory until restarted by the user."
-                )
+                    "CodexBar migrated stale gateway config from \(previousURL). "
+                        + "Existing background Codex sessions may retain the previous route in memory "
+                        + "until restarted by the user.")
             case let .error(message):
                 CodexBarLog.logger(LogCategories.codexAccounts).error(
-                    "CodexBar stale gateway migration encountered an error: \(message)"
-                )
+                    "CodexBar stale gateway migration encountered an error: \(message)")
             case .clean, .activeGatewayPreserved, .preserved, .concurrentModificationDetected:
                 break
             }

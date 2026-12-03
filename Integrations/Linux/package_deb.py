@@ -11,6 +11,7 @@ import platform
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -99,9 +100,10 @@ Description: Qt desktop companion for the CodexBar CLI
 """
         (stage / 'DEBIAN/control').write_text(control, encoding='utf-8')
 
+        # dpkg-deb reports progress on stdout; keep stdout for the package path the release action captures.
         subprocess.run([
             'dpkg-deb', '--root-owner-group', '--build', str(stage), str(destination),
-        ], check=True)
+        ], check=True, stdout=sys.stderr)
     print(destination)
 
 
